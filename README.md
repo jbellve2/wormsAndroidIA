@@ -127,6 +127,7 @@ app/src/main/java/vicent/bellver/worms/
 - **Orientació**: horitzontal forçada (`sensorLandscape`) i mode immersiu
 - **Món lògic**: 360 unitats d'alçada; l'amplada s'adapta a la proporció de la pantalla
 - **Sense dependències externes de joc**: tot el dibuix es fa amb el Canvas de Compose
+- **APK de release optimitzada amb R8**: ~1,4 MB enfront dels ~24 MB de la build de debug
 
 ---
 
@@ -150,9 +151,27 @@ app/src/main/java/vicent/bellver/worms/
 .\gradlew.bat installDebug
 ```
 
-L'APK es genera a `app/build/outputs/apk/debug/app-debug.apk`.
+L'APK de depuració es genera a `app/build/outputs/apk/debug/app-debug.apk` (uns 24 MB, sense optimitzar; és normal en builds de debug).
 
 També pots obrir el projecte directament amb Android Studio i prémer **Run**.
+
+### APK lleugera (release)
+
+```powershell
+.\gradlew.bat assembleRelease
+```
+
+Genera `app/build/outputs/apk/release/app-release.apk`, que només pesa **~1,4 MB** (unes 18 vegades menys que la de depuració). La build de release té activades aquestes optimitzacions a `app/build.gradle.kts`:
+
+- **R8 (`isMinifyEnabled = true`)**: elimina el codi de Kotlin, Compose i les llibreries que no es fan servir i ofusca els noms.
+- **Encongiment de recursos (`isShrinkResources = true`)**: treu els recursos, imatges i traduccions no referenciats.
+- **Signatura de proves**: la release es signa amb la clau de depuració per poder-la instal·lar directament. Per publicar a Google Play, cal substituir-la per una clau de release pròpia (i millor encara, publicar un **Android App Bundle** amb `.\gradlew.bat bundleRelease`).
+
+Per instal·lar-la en un emulador o dispositiu connectat:
+
+```powershell
+adb install -r app/build/outputs/apk/release/app-release.apk
+```
 
 ---
 
